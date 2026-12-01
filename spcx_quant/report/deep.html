@@ -162,6 +162,15 @@ pre{background:var(--panel);border:1px solid var(--rule);border-radius:8px;paddi
       <p class="cap" id="cap-thist"></p>
     </div>
   </div>
+  <div class="lesson" style="border-left-color:var(--pru)"><h3>So does mean reversion not work?</h3>
+    <p class="small" id="p-mr-verdict"></p>
+    <ul class="tight small" style="margin-bottom:0">
+      <li><b>Ruled out here:</b> long-only dip-buying in single growth stocks on daily bars. The SPCX "win" was 2 trades, consistent with luck next to 2,573 trades that average zero.</li>
+      <li><b>Not tested, and not promising:</b> hedged versions (buy the biggest losers, short the biggest winners, so the market cancels out), where academic work found short-term reversal that has since weakened and is costly to trade; and dip-buying on index ETFs, which reportedly faded after it became well known.</li>
+      <li><b>Not tested:</b> dips caused by forced selling (index deletions, fund liquidations) rather than news. This rule can't tell the two apart.</li>
+      <li><b>What to do:</b> don't trade SPCX dip-buying on the strength of 2 trades. Let pre-registered test H1 deliver its verdict, and pre-register any variant before running it, because every variant tried is another trial.</li>
+    </ul>
+  </div>
   <div class="grid2" style="margin-top:28px">
     <div>
       <div class="chead">Chance of confirming a real edge (statistical power) vs months of forward data</div>
@@ -345,6 +354,7 @@ fig($("#f-forest"),(s,W,H)=>{const nr=W<480,rows=[[nr?"All":"All trades",B.all.c
   rows.forEach(([nm,r],i)=>{const y=m.t+rh*(i+.5);g+=`<text class="ink" x="${m.l-10}" y="${y+4}" text-anchor="end">${esc(nm)}</text><line x1="${X(r.ci[0])}" x2="${X(r.ci[1])}" y1="${y}" y2="${y}" stroke="var(--s1)" stroke-width="2.5"/><circle cx="${X(r.mean)}" cy="${y}" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"/><rect x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="transparent" data-i="${i}"/>`});
   s.innerHTML=g;s.querySelectorAll("rect[data-i]").forEach(el=>{const [nm,r]=rows[+el.dataset.i];el.onmousemove=e=>showTip(`<b>${esc(nm)}</b><div>${sg(r.mean*100)}% per trade (${fpct(r.ci[0],2)} to ${fpct(r.ci[1],2)})</div><div>${r.n.toLocaleString()} trades in ${r.clusters} months</div>`,e);el.onmouseleave=hideTip})});
 histo($("#f-thist"),{edges:B.hist.edges.map(x=>x*100),counts:B.hist.counts},{marks:[{x:B.all.car.mean*100,label:"mean "+sg(B.all.car.mean*100)+"%",c:"var(--ink)"}],color:x=>x<0?"var(--neg)":"var(--s1)",unit:"trades"});
+$("#p-mr-verdict").textContent=`For the rule tested, yes: it doesn't work, and that is a solid "no", not just a lack of data. ${B.n_trades.toLocaleString()} trades earned ${sg(B.all.car.mean*100)}% each after market adjustment (95% range ${fpct(B.all.car.ci[0],2)} to ${fpct(B.all.car.ci[1],2)}) and ${sg(B.all.excess.mean*100)}% against random entry dates. The split by period, market regime and dip depth doesn't change that. That does not rule out every kind of mean reversion:`;
 $("#cap-thist").textContent=`More blue bars than red, which is the ${fpct(B.all.hit,0)} win rate, but the red tail is longer. Many small bounces are paid for by a few falling knives that kept falling. That shape is why a high win rate says nothing about whether a strategy makes money.`;
 let effK=0.05;
 $("#efftabs").innerHTML=[[0.02,"+2% per trade"],[0.05,"+5% per trade"],[0.127,"+12.7% (what SPCX showed)"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===effK}">${esc(l)}</button>`).join("");
