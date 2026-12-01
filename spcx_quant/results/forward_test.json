@@ -1,0 +1,23 @@
+{
+ "registration": "spcx-forward-tests-v1",
+ "sha256_ok": true,
+ "window": {
+  "start": "2026-12-01",
+  "end": "2027-05-31"
+ },
+ "H1": {
+  "status": "waiting",
+  "closed_trades": 0
+ },
+ "H1b": {
+  "status": "waiting",
+  "bars": 0
+ },
+ "H2": {
+  "status": "waiting",
+  "days": 1
+ },
+ "H3": {
+  "status": "waiting for day +5 after 2026-12-08"
+ }
+}

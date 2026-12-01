@@ -70,3 +70,26 @@ def test_deflated_sharpe_penalises_best_of_many():
 def test_holm():
     adj = v.holm({"a": 0.01, "b": 0.04, "c": 0.03})
     assert adj["a"] == pytest.approx(0.03) and adj["c"] == pytest.approx(0.06) and adj["b"] == pytest.approx(0.06)
+
+
+def test_deep_rules_have_no_lookahead():
+    """The daily dip-buying rule and the market filter must not change their past
+    decisions when future bars are appended."""
+    from spcxq.deep import filter_backtest, zscore_trades
+    px = data.load("NVDA", "1d")["Close"].loc["2015":"2020"]
+    qqq = data.load("QQQ", "1d")["Close"]
+    k = 900
+    full = [t for t in zscore_trades(px) if t[1] < k]
+    trunc = zscore_trades(px.iloc[:k])
+    assert full == trunc
+    _, pos_full = filter_backtest(px, qqq, 200)
+    _, pos_trunc = filter_backtest(px.iloc[:k], qqq.loc[:px.index[k - 1]], 200)
+    pd.testing.assert_series_equal(pos_full.iloc[:k], pos_trunc, check_names=False)
+
+
+def test_preregistration_untouched():
+    import hashlib
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent / "preregistration"
+    digest = hashlib.sha256((root / "spcx_forward_tests_v1.json").read_bytes()).hexdigest()
+    assert digest == (root / "SHA256SUMS").read_text().split()[0]

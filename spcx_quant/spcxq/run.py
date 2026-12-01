@@ -379,7 +379,7 @@ def lockup_study() -> dict:
     return {"days": list(win), "mean": arr(mean), "paths": [arr(p) for p in P], "lo": arr(mean - 1.96 * se), "hi": arr(mean + 1.96 * se),
             "rows": rows, "n": len(rows), "mean_m5_p5": r4(x.mean()), "p_m5_p5": r4(stats.ttest_1samp(x, 0).pvalue),
             "neg_share": r4((x < 0).mean()), "mean_pre": r4(pre.mean()), "p_pre": r4(stats.ttest_1samp(pre, 0).pvalue),
-            "spcx_ipo": "2026-06-12", "spcx_day180": "2026-12-09"}
+            "spcx_ipo": "2026-06-12", "spcx_day180": "2026-12-08"}
 
 
 # ----------------------------------------------------------------------------- main

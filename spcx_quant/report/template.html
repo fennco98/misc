@@ -274,7 +274,7 @@ function line(el,o){return fig(el,(s,W,H)=>{
   if(o.y0!=null)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(o.y0)}" y2="${Y(o.y0)}" stroke="var(--muted)" stroke-width="1"/>`;
   const nx=Math.max(2,Math.floor((W-m.l-m.r)/(o.xw||110)));const xs=o.xticks||Array.from({length:nx},(_,k)=>Math.round(k*(n-1)/(nx-1)));
   xs.forEach(i=>{g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${i===0?"start":i===n-1?"end":"middle"}">${esc((o.xfmt||(x=>x))(o.labels[i]))}</text>`});
-  if(o.shade){const p=o.shade;for(let i=0;i<n;i++){if(p[i]>0)g+=`<rect x="${X(i)-(W-m.l-m.r)/(n-1)/2}" y="${m.t}" width="${(W-m.l-m.r)/(n-1)+.6}" height="${H-m.t-m.b}" fill="var(--s1)" opacity="${.08+.22*p[i]}"/>`}}
+  if(o.shade){const p=o.shade;for(let i=0;i<n;i++){if(p[i]>0)g+=`<rect x="${X(i)-(W-m.l-m.r)/(n-1)/2}" y="${m.t}" width="${(W-m.l-m.r)/(n-1)+.6}" height="${H-m.t-m.b}" fill="${o.shadeColor||"var(--s1)"}" opacity="${.08+.22*p[i]}"/>`}}
   if(o.ci){let d="";o.ci.hi.forEach((v,i)=>d+=(i?"L":"M")+X(i)+","+Y(v));for(let i=n-1;i>=0;i--)d+="L"+X(i)+","+Y(o.ci.lo[i]);g+=`<path d="${d}Z" fill="var(--s1)" opacity=".18"/>`}
   (o.bg||[]).forEach(a=>{let d="";a.forEach((v,i)=>{if(v!=null)d+=(d?"L":"M")+X(i)+","+Y(v)});g+=`<path d="${d}" fill="none" stroke="var(--bh)" stroke-width="1" opacity=".55"/>`});
   const ends=[];
@@ -445,7 +445,7 @@ const lk=D.lockup;
 $("#h-lock").textContent=`Past IPO lock-up expiries showed no reliable price drop (${lk.n} IPOs)`;
 line($("#f-lock"),{labels:lk.days,series:[{name:"Average",v:lk.mean,c:"var(--s1)",w:2.5}],bg:lk.paths,ci:{lo:lk.lo,hi:lk.hi},y0:0,yfmt:v=>(v*100).toFixed(0)+"%",tfmt:v=>pct(v),xfmt:v=>v,tipx:v=>`Day ${v}`,xticks:[0,5,10,15,20],rEnd:70});
 $("#cap-lock").textContent=`Cumulative return vs the Nasdaq-100 from 10 trading days before to 10 after day 180, anchored at day −1. Mean from day −5 to +5: ${pct(lk.mean_m5_p5)} (p = ${f2(lk.p_m5_p5)}); ${pctu(lk.neg_share)} of IPOs were negative. The band is wide: ${lk.n} events cannot detect an effect of a few percent.`;
-$("#p-lock").innerHTML=`<b>SPCX's 180-day mark falls around ${esc(lk.spcx_day180)}.</b> This sample offers no edge to trade it in either direction. It is still a date to know: volume and volatility tend to rise around it, so position sizes (see volatility targeting) should shrink, not grow.`;
+$("#p-lock").innerHTML=`<b>SPCX's main lock-up expiry is reported for ${esc(lk.spcx_day180)}</b>, the last step of a staggered schedule that began Aug 6. The <a href="https://claude.ai/artifact/PN3wRJ6mp4o3N9NbaMhByU">deep dive</a> widens this test to 57 IPOs: the drop was real before 2020 and has disappeared since. This sample offers no edge to trade it in either direction. It is still a date to know: volume and volatility tend to rise around it, so position sizes (see volatility targeting) should shrink, not grow.`;
 
 /* ---------- next ---------- */
 const mf=ps.market_filter.transfer;const ipoRows=P.rows.filter(r=>r.group==="IPO cohort"),ipoNeg=ipoRows.filter(r=>r.bh_full<0).length;
@@ -456,6 +456,10 @@ const nx=[
  `<b>Mean reversion after sharp drops.</b> It led the walk-forward on SPCX, but it rests on a handful of trades (2 for the z-score version) and was not confirmed on peers. Write the rule down now, don't touch it, and judge it on the next 6 months of data.`,
  `<b>Event-driven, daily-frequency ideas:</b> lock-up expiry, earnings, index inclusion and launch outcomes. These are known in advance and testable across hundreds of past events in other stocks, which is the only way around SPCX's short history.`,
  `<b>Not recommended:</b> overnight-only and anything tuned to a single stock's few months. Overnight-only pays costs twice a day; the single-stock tuning is what the whole study shows to be fragile.`];
+const deepUrl="https://claude.ai/artifact/PN3wRJ6mp4o3N9NbaMhByU";
+nx[2]+=` <a href="${deepUrl}">Deep dive:</a> over a century of index data and 59 growth stocks, it cuts drawdowns but has added no Sharpe since 2007. It also helps more the higher a stock's beta. As of Dec 1, 2026 it says OUT.`;
+nx[3]+=` <a href="${deepUrl}">Deep dive:</a> 2,573 trades in 59 growth stocks since 2010 show no edge (+0.02% per trade vs placebo). The rule is now pre-registered with a SHA-256 hash and will be judged on the 60-stock universe.`;
+nx[4]+=` <a href="${deepUrl}">Deep dive:</a> the lock-up drop, post-earnings drift and earnings premium were all real before 2020 and have faded since. Starship flights moved SPCX less than a normal day.`;
 $("#next").innerHTML=nx.map(x=>`<li>${x}</li>`).join("");
 $("#foot").innerHTML=`Data: Yahoo Finance hourly and daily bars, ${esc(d.first_bar.slice(0,10))} to ${esc(d.last_bar.slice(0,10))} (SPCX fingerprint ${esc(d.fingerprint)}). Generated ${esc(D.generated)} by <code>spcx_quant</code>. Educational research, not investment advice: past performance, especially 5 months of it, does not predict future returns.`;
 }

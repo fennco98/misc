@@ -25,6 +25,34 @@ All trading happens on **1-hour bars or slower**. Nothing here needs faster exec
 
 The full walkthrough with interactive charts is **`report/index.html`**. Open it in a browser.
 
+## Deep dives (`python -m spcxq.deep` → `report/deep.html`)
+
+Follow-ups on the three ideas the first study flagged, each tested on far more data than SPCX has:
+
+| Idea | Data | Finding | Verdict |
+|---|---|---|---|
+| **Market trend filter** (hold only while the index > its 200-day SMA) | S&P 500 since 1928, Nasdaq since 1972, 59 growth stocks since 2010 | Full history: S&P Sharpe 0.42 → 0.57, max drawdown −86% → −52%. Since Faber (2007): Sharpe +0.02 (95% CI −0.32 to +0.35), drawdown −57% → −22%. On growth stocks, the benefit rises with beta (slope +0.12 per unit of beta, p = 0.003). | Keep as a **drawdown control**, not a return source. As of 2026-12-01, QQQ is 2.2% below its 200-day average, so the filter is **OUT**. |
+| **Buying sharp drops** (20-day z < −2, exit at z > 0) | 2,573 trades, 59 stocks, 2010–2026 | +0.10% abnormal per trade (95% CI −0.60% to +0.77%); +0.02% vs a random-entry placebo. 60% win rate, but a fat left tail. | **No edge.** Frozen in a pre-registration (below). |
+| **Events** | 57 IPO lock-ups + 4 direct listings; 2,722 earnings reports; SPCX's own 9 events | Lock-up drop: −7.8% before 2020 (p = 0.01), +0.4% since. Post-earnings drift: +1.6% before 2020 (p = 0.006), gone since. Earnings-window premium: +1.3% → +0.2%. Earnings moves are 3.6× normal size. Starship flights all moved SPCX less than a normal day. | Size positions around events; **don't bet on direction**. |
+
+Two method lessons:
+- **Count signals, not stocks.** A market filter gives every stock the same in/out days. A t-test across 59 stocks says it significantly *hurts* (p = 0.02), but the correct one-portfolio test says no difference.
+- **Published edges decay.** Every event effect was clear in 2015–2019 data and close to zero from 2020 on (cf. McLean & Pontiff, 2016).
+
+## Pre-registered forward test
+
+`preregistration/spcx_forward_tests_v1.json` freezes four hypotheses (rules, universe, pass criteria) for the window
+2026-12-01 → 2027-05-31, before any of that data exists. Its SHA-256 is in `preregistration/SHA256SUMS`, and
+`python -m spcxq.forward_test --refresh` refuses to run if the file has been edited.
+
+- **H1:** dip-buying on the 60-stock universe. This is the deciding test, because a 6-month read on SPCX alone has almost no statistical power.
+- **H1b:** the SPCX hourly rule, descriptive only.
+- **H2:** the QQQ filter reduces drawdowns.
+- **H3:** the Dec 8 lock-up brings heavy volume but no significant price move.
+
+Re-run it monthly. If you change a rule, create v2 with a new window instead of editing v1.
+
+
 ## Layout
 
 ```
@@ -36,10 +64,13 @@ spcx_quant/
     validation.py   SealedTestSet, walk-forward, CSCV/PBO, deflated Sharpe, MinBTL,
                     shift-permutation test, stationary bootstrap, Holm correction
     run.py          runs every experiment -> results/results.json
+    deep.py         deep dives: market filter, dip-buying, events -> results/deep.json
+    forward_test.py scores the frozen pre-registration on new data
   report/
     template.html   the visual walkthrough (charts drawn from the results)
     build_report.py injects results into the template -> report/index.html
-  tests/test_core.py  look-ahead test, execution/cost test, sealed-set test, stats sanity checks
+  preregistration/  frozen forward-test hypotheses + SHA256SUMS
+  tests/test_core.py  look-ahead tests (hourly + daily rules), execution/cost, sealed set, stats, pre-registration hash
   data/             cached hourly + daily bars (committed so results reproduce exactly)
   results/          results.json + run log
 ```
@@ -48,9 +79,12 @@ spcx_quant/
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q                 # 6 tests, including the no-look-ahead guard
+python -m pytest -q                 # 8 tests, including the no-look-ahead guards
 python -m spcxq.run                 # ~2 min on cached data (300 noise replays dominate)
 python report/build_report.py       # writes report/index.html
+python -m spcxq.deep                # ~25 s: deep dives -> results/deep.json
+python report/build_deep.py         # writes report/deep.html
+python -m spcxq.forward_test        # score the pre-registered hypotheses
 python -m spcxq.run --refresh       # pull fresh bars from Yahoo first
 ```
 

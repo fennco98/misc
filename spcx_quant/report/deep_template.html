@@ -1,0 +1,269 @@
+<title>SPCX Deep Dives</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*__STYLE__*/
+.verdicts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}
+.vcard{border-top:3px solid var(--pru);padding-top:12px}
+.vcard h3{font-size:18px}
+.vcard .tag{display:inline-block;font:600 12.5px Inter,sans-serif;padding:2px 9px;border-radius:999px;margin-bottom:8px}
+.tag.keep{background:color-mix(in oklab,var(--s1) 18%,transparent);color:var(--pru)}
+.tag.drop{background:color-mix(in oklab,var(--neg) 18%,transparent);color:var(--car)}
+.tag.watch{background:var(--mid);color:var(--ink)}
+.vcard p{font-size:15px;margin:0 0 8px}
+.status{display:inline-block;padding:2px 10px;border-radius:999px;font:600 13px Inter,sans-serif}
+.status.out{background:color-mix(in oklab,var(--neg) 20%,transparent);color:var(--car)}
+.status.in{background:color-mix(in oklab,var(--s1) 20%,transparent);color:var(--pru)}
+.hash{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;overflow-wrap:anywhere;color:var(--muted)}
+.lesson{background:var(--panel);border:1px solid var(--rule);border-left:4px solid var(--car);border-radius:8px;padding:16px 18px;margin-top:22px}
+.lesson h3{margin-bottom:6px}
+@media(max-width:900px){.verdicts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;padding:3px 0;text-align:left!important;min-width:0!important}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted)}}
+</style>
+
+<div id="tip" hidden></div>
+
+<section class="band"><div class="wrap">
+  <h1>Three follow-up ideas, tested on decades of data: each is weaker than it looked</h1>
+  <p class="lede" id="lede"></p>
+  <div class="figs" id="topfigs"></div>
+  <div class="verdicts" id="verdicts"></div>
+  <div class="lesson"><h3>The pattern across all three</h3><p class="small" id="lesson" style="margin:0"></p></div>
+</div></section>
+
+<!-- ================= A ================= -->
+<section class="band"><div class="wrap">
+  <h2 id="h-a"></h2>
+  <p id="p-a"></p>
+  <div class="grid2" style="margin-top:14px">
+    <div>
+      <div class="chead">S&amp;P 500, 1928 to 2026: growth of $1, log scale (price only)</div>
+      <div class="key"><span><i style="background:var(--bh)"></i>Buy &amp; hold</span><span><i style="background:var(--s1)"></i>Only while above its 200-day average</span></div>
+      <div class="fig t" id="f-spx"></div>
+      <p class="cap" id="cap-spx"></p>
+    </div>
+    <div>
+      <div class="chead">Sharpe ratio by decade, S&amp;P 500</div>
+      <div class="key"><span><b style="background:var(--bh)"></b>Buy &amp; hold</span><span><b style="background:var(--s1)"></b>200-day filter</span></div>
+      <div class="fig t" id="f-dec"></div>
+    </div>
+  </div>
+  <div class="grid2e" style="margin-top:28px">
+    <div>
+      <div class="chead">59 growth stocks since 2010: QQQ filter's Sharpe change vs the stock's beta</div>
+      <div class="fig" id="f-beta"></div>
+      <p class="cap" id="cap-beta"></p>
+    </div>
+    <div>
+      <div class="chead">Equal-weight portfolio of the same stocks, growth of $1 (log scale)</div>
+      <div class="key"><span><i style="background:var(--bh)"></i>Buy &amp; hold</span><span><i style="background:var(--s1)"></i>QQQ 200-day filter</span><span><i style="background:var(--s2)"></i>Each stock's own 200-day filter</span></div>
+      <div class="fig" id="f-port"></div>
+      <p class="cap" id="cap-port"></p>
+    </div>
+  </div>
+  <div class="lesson" style="border-left-color:var(--pru)"><h3>Why the earlier "p = 0.06 on 23 peers" overstated the case</h3><p class="small" style="margin:0" id="p-dep"></p></div>
+  <div class="grid2" style="margin-top:28px">
+    <div>
+      <div class="chead">SPCX since listing; shaded red where the QQQ filter says be out</div>
+      <div class="fig s" id="f-now"></div>
+    </div>
+    <div class="panel" id="now"></div>
+  </div>
+</div></section>
+
+<!-- ================= B ================= -->
+<section class="band"><div class="wrap">
+  <h2 id="h-b"></h2>
+  <p id="p-b"></p>
+  <div class="grid2e" style="margin-top:14px">
+    <div>
+      <div class="chead">Average abnormal return per trade, with 95% interval (clustered by month)</div>
+      <div class="fig t" id="f-forest"></div>
+      <p class="cap">Abnormal = the stock's return minus beta × the Nasdaq-100 over the same days, after 10 bp round-trip costs. "vs placebo" subtracts what a random entry in the same stock, held equally long, earned. That strips out the fact that these stocks mostly went up.</p>
+    </div>
+    <div>
+      <div class="chead">Every trade's abnormal return (clipped at ±40%)</div>
+      <div class="fig t" id="f-thist"></div>
+      <p class="cap" id="cap-thist"></p>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:28px">
+    <div>
+      <div class="chead">Chance of confirming a real edge (statistical power) vs months of forward data</div>
+      <div class="tabs" id="efftabs" role="group" aria-label="Assumed edge per trade"></div>
+      <div class="key"><span><i style="background:var(--s2)"></i>SPCX alone</span><span><i style="background:var(--s1)"></i>60-stock universe</span><span><i style="background:var(--car)"></i>80% power</span></div>
+      <div class="fig s" id="f-power"></div>
+      <p class="cap" id="cap-power"></p>
+    </div>
+    <div class="panel" id="prereg-sum"></div>
+  </div>
+  <h3 style="margin-top:26px">The frozen rules, in full</h3>
+  <div class="scroll"><table id="t-prereg"></table></div>
+</div></section>
+
+<!-- ================= C ================= -->
+<section class="band"><div class="wrap">
+  <h2 id="h-c"></h2>
+  <p id="p-c"></p>
+  <div class="chead" style="margin-top:14px">SPCX since listing, with every scheduled or newsworthy event</div>
+  <div class="key"><span><b style="background:var(--s1)"></b>Index</span><span><b style="background:var(--s2)"></b>Earnings</span><span><b style="background:var(--car)"></b>Lock-up</span><span><b style="background:var(--bh)"></b>Starship</span></div>
+  <div class="fig t" id="f-events"></div>
+  <div class="scroll" style="margin-top:10px"><table id="t-events"></table></div>
+  <p class="cap" id="cap-events"></p>
+
+  <div class="grid2e" style="margin-top:28px">
+    <div>
+      <h3>Lock-up expiry: the price drop was real before 2020 and is gone since</h3>
+      <div class="key"><span><i style="background:var(--s2)"></i>IPOs 2015–2019</span><span><i style="background:var(--s1)"></i>IPOs 2020–2026</span></div>
+      <div class="fig" id="f-lock"></div>
+      <p class="cap" id="cap-lock"></p>
+    </div>
+    <div>
+      <h3>But volume still spikes, which is how you know the date matters</h3>
+      <div class="key"><span><i style="background:var(--s1)"></i>IPOs (lock-up)</span><span><i style="background:var(--bh)"></i>Direct listings (no lock-up: placebo)</span></div>
+      <div class="fig" id="f-lockvol"></div>
+      <p class="cap" id="cap-lockvol"></p>
+    </div>
+  </div>
+
+  <div class="grid2e" style="margin-top:28px">
+    <div>
+      <h3>Earnings: the old edges have faded since 2020</h3>
+      <div class="fig s" id="f-earn"></div>
+      <p class="cap" id="cap-earn"></p>
+    </div>
+    <div>
+      <h3>Index inclusion: SPCX's Nasdaq-100 fast entry</h3>
+      <div class="fig s" id="f-ndx"></div>
+      <p class="cap" id="cap-ndx"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>SPCX calendar: what history says about each coming event</h2>
+  <div class="scroll"><table id="t-cal"></table></div>
+  <p class="cap">"History" is the evidence on this page, not a forecast. Dates come from news coverage and the Yahoo earnings calendar. Check them against SpaceX's 424B4 prospectus and investor-relations site before acting.</p>
+  <h3 style="margin-top:24px">Sources for event dates and index rules</h3>
+  <ul class="tight small" id="sources"></ul>
+  <p class="cap" id="foot"></p>
+</div></section>
+
+<script>
+{
+const D=/*__DATA__*/null;
+/*__HELPERS__*/
+const A=D.A,B=D.B,C=D.C,U=A.universe,spx=A.indices["^GSPC"],ndx=A.indices["^NDX"],now=A.now;
+const pf=x=>x==null?"–":x<0.001?"<0.001":x<0.01?(+x).toFixed(3):(+x).toFixed(2);
+const fpct=(x,d=1)=>x==null?"–":(x*100).toFixed(d)+"%";
+
+/* ---------- header ---------- */
+const fab=spx.oos.since_faber_2007, L=C.lockup.ipo, E=C.earnings;
+$("#lede").textContent=`The first study flagged three ideas worth a closer look. Here each one is tested on far more data than SPCX's ${C.spcx.series.close.length} trading days: about a century of index history, ${U.n} growth stocks since 2010, ${B.n_trades.toLocaleString()} dip-buying trades, ${L.n} IPO lock-ups and ${E.n_events.toLocaleString()} earnings reports. One rule survives as a risk control, one is frozen and pre-registered, and the event effects mostly belong to the past.`;
+const ddTxt=fpct(fab.filter.maxdd,0)+" vs "+fpct(fab.bh.maxdd,0);
+const figs=[[now.above?"IN":"OUT","QQQ 200-day filter for SPCX today: QQQ is "+fpct(Math.abs(now.dist))+(now.above?" above":" below")+" its average"],[ddTxt,"S&P 500 worst drawdown since 2007, filtered vs buy & hold"],[sg(B.all.excess.mean*100)+"%","average edge per dip-buying trade vs placebo, across "+B.n_trades.toLocaleString()+" trades"],[fpct(L["pre-2020"].mean)+" → "+fpct(L["2020+"].mean),"lock-up price move, 2015–19 IPOs vs 2020–26"],[E.risk_ratio_median+"×","how much bigger an earnings move is than a normal two-day move"]];
+$("#topfigs").innerHTML=figs.map(([n,l])=>`<div><div class="fig-n">${esc(n)}</div><div class="fig-l">${esc(l)}</div></div>`).join("");
+const V=[
+ ["keep","Keep as a risk control","Market trend filter",`It cuts drawdowns, but since the rule was published (2007) it has not raised the S&P 500's Sharpe ratio (${sg(fab.boot.diff)}). On growth stocks it helped more the higher the stock's beta. SPCX's beta is ${C.spcx.beta}. Today it says: <b>out</b>.`],
+ ["drop","No evidence; frozen for a forward test","Buying sharp drops",`${B.n_trades.toLocaleString()} trades in ${B.n_stocks} growth stocks since 2010 earned ${sg(B.all.car.mean*100)}% per trade after market adjustment (95% interval ${fpct(B.all.car.ci[0])} to ${fpct(B.all.car.ci[1])}). The rule is pre-registered with a hash and will be judged on the 60-stock universe, not on SPCX alone.`],
+ ["watch","Size positions around events; don't bet on direction","Event-driven",`Lock-up drops (${fpct(L["pre-2020"].mean)} before 2020) and post-earnings drift (+${(E.react_sign_early.spread*100).toFixed(1)}% before 2020) have faded to roughly zero. What remains: volume spikes and earnings moves ${E.risk_ratio_median}× normal size. The next SPCX test is the Dec 8 lock-up expiry.`]];
+$("#verdicts").innerHTML=V.map(([c,t,h,p])=>`<div class="vcard"><span class="tag ${c}">${esc(t)}</span><h3>${esc(h)}</h3><p>${p}</p></div>`).join("");
+$("#lesson").textContent=`Every event effect we tested was clear in 2015–2019 data and close to zero from 2020 on: the lock-up drop, post-earnings drift and the earnings-day premium. That is what research on published anomalies predicts: once an edge is known and cheap to trade, it gets competed away (McLean & Pontiff, 2016, found returns fall by about half after publication). For SPCX, it means a strategy based on a "well-known IPO effect" is probably based on an effect that no longer exists.`;
+
+/* ---------- A ---------- */
+$("#h-a").textContent=`Market trend filter: a drawdown tool that does not add return`;
+const g200=spx.grid["200"];
+$("#p-a").textContent=`Rule: hold the asset only while the index closes above its 200-day moving average; otherwise sit in cash. Decided at the close and traded at the next close, with a 5 bp cost. Over the full S&P 500 history it raised the Sharpe ratio from ${f2(g200.bh.sharpe)} to ${f2(g200.filter.sharpe)} and cut the worst drawdown from ${fpct(g200.bh.maxdd,0)} to ${fpct(g200.filter.maxdd,0)}, while invested ${fpct(g200.time_in,0)} of the time. But most of that came before the rule was popular. Since Faber's 2007 paper, the Sharpe gain is ${sg(fab.boot.diff)} (95% interval ${sg(fab.boot.ci[0])} to ${sg(fab.boot.ci[1])}). The drawdown cut survived: ${fpct(fab.filter.maxdd,0)} vs ${fpct(fab.bh.maxdd,0)}, at the cost of a lower annual return (${fpct(fab.filter.cagr)} vs ${fpct(fab.bh.cagr)}).`;
+const pow10=v=>{const x=10**v;return x>=1000?"$"+Math.round(x/1000)+"k":x>=10?"$"+Math.round(x):"$"+x.toFixed(x<1?2:1)};
+line($("#f-spx"),{labels:spx.dates,series:[{name:"Buy & hold",v:spx.eq_b,c:"var(--bh)",w:1.5},{name:"Filter",v:spx.eq_f,c:"var(--s1)",w:2}],yfmt:pow10,tfmt:pow10,xfmt:s=>s.slice(0,4),xw:90});
+$("#cap-spx").textContent=`Both lines end near the same place (${fpct(g200.bh.cagr)} vs ${fpct(g200.filter.cagr)} a year), but the filtered line took a much smoother route: volatility ${fpct(g200.filter.vol,0)} vs ${fpct(g200.bh.vol,0)}. Price-only data leaves out dividends (which hurt buy & hold) and T-bill interest (which hurts the filter); over this history the two roughly cancel. Switches: about ${f1(g200.switches_per_year)} per year.`;
+fig($("#f-dec"),(s,W,H)=>{const rows=spx.decades,m={l:58,r:16,t:6,b:24},rh=(H-m.t-m.b)/rows.length;const [lo,hi]=ext([rows.map(r=>r.sr_f),rows.map(r=>r.sr_b),[0]]);const X=v=>m.l+(W-m.l-m.r)*(v-lo)/(hi-lo);let g="";
+  niceTicks(lo,hi,4).forEach(t=>g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${H-m.b}" stroke="${t===0?"var(--muted)":"var(--rule)"}"/><text x="${X(t)}" y="${H-6}" text-anchor="middle">${t}</text>`);
+  rows.forEach((r,i)=>{const y=m.t+rh*(i+.5);g+=`<text class="ink" x="${m.l-8}" y="${y+4}" text-anchor="end">${r.decade}</text><line x1="${X(r.sr_b)}" x2="${X(r.sr_f)}" y1="${y}" y2="${y}" stroke="var(--rule)" stroke-width="3"/><circle cx="${X(r.sr_b)}" cy="${y}" r="5.5" fill="var(--bh)" stroke="var(--bg)" stroke-width="2"/><circle cx="${X(r.sr_f)}" cy="${y}" r="5.5" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"/><rect x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="transparent" data-i="${i}"/>`});
+  s.innerHTML=g;s.querySelectorAll("rect[data-i]").forEach(el=>{const r=rows[+el.dataset.i];el.onmousemove=e=>showTip(`<b>${r.decade}</b><div>Sharpe: filter ${f2(r.sr_f)} · B&H ${f2(r.sr_b)}</div><div>Worst drawdown: ${fpct(r.dd_f,0)} vs ${fpct(r.dd_b,0)}</div><div>Annual return: ${fpct(r.cagr_f)} vs ${fpct(r.cagr_b)}</div>`,e);el.onmouseleave=hideTip})});
+fig($("#f-beta"),(s,W,H)=>{const P=U.rows,m={l:44,r:12,t:10,b:30};const xs=P.map(p=>p.beta),ys=P.map(p=>p.d_sr);const [xl,xh]=ext([xs]),[yl,yh]=ext([ys,[0]]);const pad=(yh-yl)*.08;
+  const X=v=>m.l+(W-m.l-m.r)*(v-xl+.05)/(xh-xl+.1),Y=v=>m.t+(H-m.t-m.b)*(1-(v-yl+pad)/(yh-yl+2*pad));let g="";
+  niceTicks(yl,yh,5).forEach(t=>g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="${t===0?"var(--muted)":"var(--rule)"}"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${t>0?"+"+t:t}</text>`);
+  niceTicks(xl,xh,5).forEach(t=>g+=`<text x="${X(t)}" y="${H-12}" text-anchor="middle">${t}</text>`);
+  const b0=U.beta_slope,a0=d3mean(ys)-b0*d3mean(xs);g+=`<line x1="${X(xl)}" x2="${X(xh)}" y1="${Y(a0+b0*xl)}" y2="${Y(a0+b0*xh)}" stroke="var(--s2)" stroke-width="2"/>`;
+  const sb=C.spcx.beta;g+=`<line x1="${X(sb)}" x2="${X(sb)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--car)" stroke-width="1.5"/><text x="${X(sb)+5}" y="${H-m.b-8}" style="fill:var(--car)">SPCX beta ${sb}</text>`;
+  P.forEach((p,i)=>g+=`<circle cx="${X(p.beta)}" cy="${Y(p.d_sr)}" r="5" fill="var(--s1)" opacity=".75" stroke="var(--bg)" stroke-width="1.5" data-i="${i}"/>`);
+  g+=`<text x="${W-m.r}" y="${H}" text-anchor="end">beta to QQQ →</text><text x="${m.l+4}" y="${m.t+12}">↑ Sharpe change from filter</text>`;
+  s.innerHTML=g;s.querySelectorAll("circle[data-i]").forEach(c=>{const p=P[+c.dataset.i];c.onmousemove=e=>showTip(`<b>${esc(p.t)}</b> since ${esc(p.start)}<div>Beta ${p.beta} · Sharpe ${sg(p.d_sr)}</div><div>Worst drawdown ${fpct(p.bh.maxdd,0)} → ${fpct(p.qqq_f.maxdd,0)}</div>`,e);c.onmouseleave=hideTip})});
+function d3mean(a){return a.reduce((x,y)=>x+y,0)/a.length}
+$("#cap-beta").textContent=`Each dot is a stock. The orange line slopes up: every extra unit of beta added about ${sg(U.beta_slope)} to the filter's Sharpe change (p = ${pf(U.beta_slope_p)}, n = ${U.n}). So the filter is more useful for a high-beta stock like SPCX than for the median stock, where it slightly hurt (median ${sg(U.median_d_sr)}). It reduced the worst drawdown for ${U.wins_dd} of ${U.n} stocks (median ${fpct(U.median_dd_bh,0)} → ${fpct(U.median_dd_f,0)}).`;
+const lg=a=>a.map(v=>v==null?null:Math.log10(v));
+line($("#f-port"),{labels:U.eq.dates,series:[{name:"B&H",v:lg(U.eq.bh),c:"var(--bh)",w:1.5},{name:"QQQ filter",v:lg(U.eq.f),c:"var(--s1)",w:2},{name:"Own filter",v:lg(U.eq.own),c:"var(--s2)",w:2}],yfmt:pow10,tfmt:pow10,xfmt:s=>s.slice(0,4),xw:80,rEnd:84});
+const po=U.port;
+$("#cap-port").textContent=`Buy & hold made the most money (${fpct(po.bh.cagr,0)} a year), but with a ${fpct(po.bh.maxdd,0)} drawdown. The QQQ filter cut that to ${fpct(po.f.maxdd,0)} at the same Sharpe (${sg(po.boot.diff)}, 95% interval ${sg(po.boot.ci[0])} to ${sg(po.boot.ci[1])}). Filtering each stock on its own 200-day average did better as a portfolio: Sharpe ${f2(po.own.sharpe)} vs ${f2(po.bh.sharpe)} (p = ${f2(po.boot_own.p_le_0)}), drawdown ${fpct(po.own.maxdd,0)}. SPCX reaches 200 trading days of its own history around late March 2027.`;
+$("#p-dep").textContent=`The first study tested the QQQ filter on 23 stocks and treated them as 23 independent pieces of evidence. But every stock received the same in/out signal on the same days, so it was one bet counted 23 times. The cross-stock test makes the same mistake here: a t-test across ${U.n} stocks says the filter significantly hurts (t = ${f2(U.naive_t)}, p = ${pf(U.naive_p)}). The correct unit is one portfolio time series, resampled by whole quarters, and that says "no difference" (interval ${sg(po.boot.ci[0])} to ${sg(po.boot.ci[1])}). Whenever a signal is shared, count signals, not stocks.`;
+const sp=now.spcx_path;
+line($("#f-now"),{labels:sp.dates,series:[{name:"SPCX",v:sp.close,c:"var(--ink)",w:1.5,end:false}],shade:sp.on.map(x=>x?0:1),shadeColor:"var(--neg)",yfmt:v=>"$"+v,tfmt:v=>"$"+f2(v),rEnd:12,tipExtra:i=>`<div>QQQ vs 200-day: ${sg(sp.qqq_gap[i]*100)}%</div>`});
+$("#now").innerHTML=`<h3>Today's reading <span class="status ${now.above?"in":"out"}">${now.above?"IN":"OUT"}</span></h3>
+<dl class="dl"><dt>QQQ close (${esc(now.date)})</dt><dd class="num">$${f2(now.qqq)}</dd><dt>200-day average</dt><dd class="num">$${f2(now.sma200)}</dd><dt>Distance</dt><dd class="num">${sg(now.dist*100)}%</dd><dt>${now.above?"Above":"Below"} since</dt><dd>${esc(now.since)}</dd><dt>SPCX days "in"</dt><dd class="num">${now.spcx_days_in} of ${now.spcx_days}</dd></dl>
+<p class="small">Under this rule SPCX would have been held through almost all of its listing, then sold on the first close after ${esc(now.since)}. A close above the average is the signal to re-enter. It is a market-risk switch only: it would not have protected you from SPCX's own summer slide, because the Nasdaq was rising at the time.</p>`;
+
+/* ---------- B ---------- */
+$("#h-b").textContent=`Buying sharp drops: ${B.n_trades.toLocaleString()} trades say there is no edge to find`;
+$("#p-b").textContent=`The SPCX rule (buy when price is 2 standard deviations below its 20-day average, sell when it gets back to the average) was run daily on every growth stock since 2010. It wins ${fpct(B.all.hit,0)} of the time and makes ${fpct(B.all.ret_mean)} per trade before adjusting for the market, which looks great. After removing what the market and the stock's own drift would have given anyway, the edge is ${sg(B.all.excess.mean*100)}% per trade. Its typical trade lasts ${B.all.hold_med} days.`;
+fig($("#f-forest"),(s,W,H)=>{const nr=W<480,rows=[[nr?"All":"All trades",B.all.car],[nr?"vs placebo":"…vs random-entry placebo",B.all.excess],[nr?"2010–17":"2010–2017",B.early.car],[nr?"2018–26":"2018–2026",B.late.car],[nr?"Mkt up":"Market above 200-day",B.up.car],[nr?"Mkt down":"Market below 200-day",B.down.car],[nr?"Shallow":"Shallow dips (z −2 to −2.5)",B.shallow.car],[nr?"Deep":"Deep dips (z below −2.5)",B.deep.car]];
+  const m={l:nr?84:210,r:16,t:6,b:26},rh=(H-m.t-m.b)/rows.length;const lo=Math.min(...rows.map(r=>r[1].ci[0]),0),hi=Math.max(...rows.map(r=>r[1].ci[1]),0);const X=v=>m.l+(W-m.l-m.r)*(v-lo)/(hi-lo);let g="";
+  niceTicks(lo*100,hi*100,4).forEach(t=>g+=`<line x1="${X(t/100)}" x2="${X(t/100)}" y1="${m.t}" y2="${H-m.b}" stroke="${t===0?"var(--muted)":"var(--rule)"}"/><text x="${X(t/100)}" y="${H-6}" text-anchor="middle">${t}%</text>`);
+  rows.forEach(([nm,r],i)=>{const y=m.t+rh*(i+.5);g+=`<text class="ink" x="${m.l-10}" y="${y+4}" text-anchor="end">${esc(nm)}</text><line x1="${X(r.ci[0])}" x2="${X(r.ci[1])}" y1="${y}" y2="${y}" stroke="var(--s1)" stroke-width="2.5"/><circle cx="${X(r.mean)}" cy="${y}" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"/><rect x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="transparent" data-i="${i}"/>`});
+  s.innerHTML=g;s.querySelectorAll("rect[data-i]").forEach(el=>{const [nm,r]=rows[+el.dataset.i];el.onmousemove=e=>showTip(`<b>${esc(nm)}</b><div>${sg(r.mean*100)}% per trade (${fpct(r.ci[0],2)} to ${fpct(r.ci[1],2)})</div><div>${r.n.toLocaleString()} trades in ${r.clusters} months</div>`,e);el.onmouseleave=hideTip})});
+histo($("#f-thist"),{edges:B.hist.edges.map(x=>x*100),counts:B.hist.counts},{marks:[{x:B.all.car.mean*100,label:"mean "+sg(B.all.car.mean*100)+"%",c:"var(--ink)"}],color:x=>x<0?"var(--neg)":"var(--s1)",unit:"trades"});
+$("#cap-thist").textContent=`More blue bars than red, which is the ${fpct(B.all.hit,0)} win rate, but the red tail is longer. Many small bounces are paid for by a few falling knives that kept falling. That shape is why a high win rate says nothing about whether a strategy makes money.`;
+let effK=0.05;
+$("#efftabs").innerHTML=[[0.02,"+2% per trade"],[0.05,"+5% per trade"],[0.127,"+12.7% (what SPCX showed)"]].map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===effK}">${esc(l)}</button>`).join("");
+function drawPower(){const cs=B.power.curves.filter(c=>c.effect===effK),sp_=cs.find(c=>c.who==="SPCX only"),un=cs.find(c=>c.who!=="SPCX only");$("#f-power").innerHTML="";
+  line($("#f-power"),{labels:sp_.pts.map(p=>p.months),series:[{name:"SPCX",v:sp_.pts.map(p=>p.power),c:"var(--s2)"},{name:"Universe",v:un.pts.map(p=>p.power),c:"var(--s1)"}],hlines:[{v:0.8,c:"var(--car)",label:""}],yfmt:v=>Math.round(v*100)+"%",tfmt:v=>Math.round(v*100)+"%",xfmt:v=>v+"m",tipx:v=>v+" months",xticks:sp_.pts.map((_,i)=>i).filter(i=>$("#f-power").clientWidth>480||i%2===0),rEnd:74,y0:0});
+  $("#cap-power").textContent=`If the rule truly earned ${(effK*100).toFixed(1)}% per trade, SPCX alone (about ${B.power.spcx_trades_per_year} trades a year, ${fpct(B.power.sd_trade_spcx,0)} per-trade volatility) would need ${sp_.trades_80} trades, about ${f1(sp_.months_80/12)} years, to show it with 80% confidence. The 60-stock universe would need ${f1(un.months_80)} months. Six months of SPCX can't confirm or reject anything, so the pre-registration below makes the universe the judge.`}
+$("#efftabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;effK=+b.dataset.k;document.querySelectorAll("#efftabs button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.k===effK));drawPower()};drawPower();
+const pr=D.prereg[0]||{};const st=id=>esc((D.forward&&D.forward[id.split("-")[0]]?.status)||"waiting");
+$("#prereg-sum").innerHTML=`<h3>Pre-registered ${esc(pr.registered||"")}</h3>
+<p class="small">Four tests, written before any data in the window (${esc(pr.window?.start||"")} to ${esc(pr.window?.end||"")}) existed. <code>python -m spcxq.forward_test</code> scores them and refuses to run if the file changes by a single byte.</p>
+<dl class="dl">${(pr.hypotheses||[]).map(h=>`<dt><b>${esc(h.id.split("-")[0])}</b></dt><dd class="small">${esc(h.claim)} <span class="muted">(${st(h.id)})</span></dd>`).join("")}</dl>
+<p class="hash">SHA-256 ${esc(D.prereg_hash)}</p>`;
+$("#t-prereg").className="stack";$("#t-prereg").innerHTML=`<thead><tr><th>Test</th><th style="text-align:left">Rule</th><th style="text-align:left">Pass if…</th><th>Status</th></tr></thead><tbody>${(pr.hypotheses||[]).map(h=>`<tr><td style="vertical-align:top"><b>${esc(h.id.split("-")[0])}</b></td><td data-l="Rule" style="white-space:normal;text-align:left;vertical-align:top;min-width:16em" class="small">${esc(h.rule)}</td><td data-l="Pass if" style="white-space:normal;text-align:left;vertical-align:top;min-width:16em" class="small">${esc(h.pass)}</td><td data-l="Status" class="small" style="white-space:normal;vertical-align:top">${st(h.id)}</td></tr>`).join("")}</tbody>`;
+
+/* ---------- C ---------- */
+$("#h-c").textContent=`Events: SPCX's big moves came from earnings and index flows, not rocket launches`;
+const ev=C.spcx;
+$("#p-c").textContent=`Abnormal return = SPCX's return minus ${ev.beta} × QQQ's return that day. A normal day's abnormal move is about ±${fpct(ev.ar_sd)}. Q2 earnings produced the biggest surprise since listing (${(ev.rows.find(r=>r.kind==="earnings").z)} standard deviations). Every Starship flight, including the first orbit and the first ship catch, moved the stock by less than a normal day's noise.`;
+const kindC={index:"var(--s1)",earnings:"var(--s2)",lockup:"var(--car)",launch:"var(--bh)"};
+fig($("#f-events"),(s,W,H)=>{const se=ev.series,n=se.close.length,m={l:46,r:14,t:40,b:24};const [lo,hi]=ext([se.close]);const X=i=>m.l+(W-m.l-m.r)*i/(n-1),Y=v=>m.t+(H-m.t-m.b)*(1-(v-lo*.97)/(hi*1.02-lo*.97));let g="";
+  niceTicks(lo*.97,hi*1.02,4).forEach(t=>g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--rule)"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">$${t}</text>`);
+  let d="";se.close.forEach((v,i)=>d+=(i?"L":"M")+X(i)+","+Y(v));g+=`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+  [0,Math.round(n/3),Math.round(2*n/3),n-1].forEach(i=>g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${i===0?"start":i===n-1?"end":"middle"}">${se.dates[i]}</text>`);
+  let lastX=-99,lift=0;ev.rows.forEach((r,k)=>{const i=se.iso.indexOf(r.date);if(i<0)return;const x=X(i),y=Y(se.close[i]);lift=(x-lastX<14&&!lift)?12:0;lastX=x;g+=`<line x1="${x}" x2="${x}" y1="${m.t-14}" y2="${y}" stroke="${kindC[r.kind]}" stroke-width="1.5" opacity=".6"/><circle cx="${x}" cy="${y}" r="6.5" fill="${kindC[r.kind]}" stroke="var(--bg)" stroke-width="2" data-k="${k}"/><text x="${x}" y="${m.t-18-lift}" text-anchor="middle" class="ink" style="font-size:12px">${k+1}</text>`});
+  s.innerHTML=g;s.querySelectorAll("circle[data-k]").forEach(c=>{const r=ev.rows[+c.dataset.k];c.onmousemove=e=>showTip(`<b>${esc(r.label)}</b><div>${esc(r.date)}</div><div>SPCX ${pct(r.ret)} · QQQ ${pct(r.qqq)}</div><div>Abnormal ${pct(r.ar)} (${sg(r.z)} st. dev.)</div>`,e);c.onmouseleave=hideTip})});
+$("#t-events").innerHTML=`<thead><tr><th>#</th><th style="text-align:left">Event (reaction session)</th><th>SPCX</th><th>QQQ</th><th>Abnormal</th><th>St. devs</th><th>Abnormal, 2 days</th></tr></thead><tbody>${ev.rows.map((r,k)=>`<tr><td>${k+1}</td><td style="text-align:left;white-space:normal"><span style="color:${kindC[r.kind]}">■</span> ${esc(r.label)} <span class="muted small">${esc(r.date)}</span></td><td class="num ${r.ret<0?"neg":""}">${pct(r.ret)}</td><td class="num">${pct(r.qqq)}</td><td class="num ${r.ar<0?"neg":""}">${pct(r.ar)}</td><td class="num">${sg(r.z)}</td><td class="num">${pct(r.ar_2d)}</td></tr>`).join("")}</tbody>`;
+$("#cap-events").textContent=`Nine events, each seen once: this table describes SPCX's history and proves nothing statistically. Note the lock-up tranche (#6): SPCX rose on the first day insiders could sell, one session after its earnings drop.`;
+const days=L.days;
+line($("#f-lock"),{labels:days,series:[{name:"2015–19",v:L["pre-2020"].path,c:"var(--s2)",w:2.5},{name:"2020–26",v:L["2020+"].path,c:"var(--s1)",w:2.5}],y0:0,yfmt:v=>(v*100).toFixed(0)+"%",tfmt:v=>pct(v),xfmt:v=>v,tipx:v=>"Day "+v,xticks:[0,5,10,15,20],rEnd:70});
+$("#cap-lock").textContent=`Average abnormal return around day 180 after listing, set to 0 the day before. 2015–19 IPOs: ${fpct(L["pre-2020"].mean)} from day −5 to +5 (n = ${L["pre-2020"].n}, p = ${pf(L["pre-2020"].p)}), matching the academic studies, and most of it came before day 0 as traders sold ahead of the date. 2020–26 IPOs: ${sg(L["2020+"].mean*100)}% (n = ${L["2020+"].n}, p = ${f2(L["2020+"].p)}). Modern lock-ups are staggered and often released early, and the trade is now widely known.`;
+line($("#f-lockvol"),{labels:days,series:[{name:"IPOs",v:L.vol,c:"var(--s1)",w:2.5},{name:"Direct",v:C.lockup.direct.vol,c:"var(--bh)",w:2}],y0:1,yfmt:v=>v.toFixed(1)+"×",tfmt:v=>f2(v)+"×",xfmt:v=>v,tipx:v=>"Day "+v,xticks:[0,5,10,15,20],rEnd:60});
+$("#cap-lockvol").textContent=`Volume relative to each stock's normal volume a month earlier. IPOs: ${L.vol_spike}× on days 0–2 (median ${L["pre-2020"].vol}× before 2020, ${L["2020+"].vol}× since). Direct listings have no lock-up, and theirs barely moves (${C.lockup.direct.vol_spike}×, only ${C.lockup.direct.n} cases). For SPCX on Dec 8, expect heavy volume, wider spreads and a coin-flip direction.`;
+fig($("#f-earn"),(s,W,H)=>{const nr=W<480,rows=[[nr?"Drift ≤2019":"Drift after a positive reaction, 2002–19",E.react_sign_early.spread,E.react_sign_early.ci],[nr?"Drift 2020+":"…same, 2020–26",E.react_sign_late.spread,E.react_sign_late.ci],[nr?"Premium ≤2019":"Earnings-window premium, 2002–19",E.mean_react_early.mean,E.mean_react_early.ci],[nr?"Premium 2020+":"…same, 2020–26",E.mean_react_late.mean,E.mean_react_late.ci]];
+  const m={l:nr?104:230,r:16,t:6,b:26},rh=(H-m.t-m.b)/rows.length;const lo=Math.min(...rows.map(r=>r[2][0]),0),hi=Math.max(...rows.map(r=>r[2][1]),0);const X=v=>m.l+(W-m.l-m.r)*(v-lo)/(hi-lo);let g="";
+  niceTicks(lo*100,hi*100,4).forEach(t=>g+=`<line x1="${X(t/100)}" x2="${X(t/100)}" y1="${m.t}" y2="${H-m.b}" stroke="${t===0?"var(--muted)":"var(--rule)"}"/><text x="${X(t/100)}" y="${H-6}" text-anchor="middle">${t}%</text>`);
+  rows.forEach(([nm,mu,ci],i)=>{const y=m.t+rh*(i+.5);const c=i%2?"var(--s1)":"var(--s2)";g+=`<text class="ink" x="${m.l-10}" y="${y+4}" text-anchor="end">${esc(nm)}</text><line x1="${X(ci[0])}" x2="${X(ci[1])}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="2.5"/><circle cx="${X(mu)}" cy="${y}" r="6" fill="${c}" stroke="var(--bg)" stroke-width="2"><title>${nm}: ${sg(mu*100)}% (${fpct(ci[0],2)} to ${fpct(ci[1],2)})</title></circle>`});s.innerHTML=g});
+$("#cap-earn").textContent=`${E.n_events.toLocaleString()} reports from ${E.n_stocks} growth stocks. Drift = 20-day abnormal return after buying stocks that rose on the news and selling those that fell, entered at the second close after the report. The earnings-window premium is the average 2-day abnormal return on the report (vs ${sg(E.baseline_2d*100)}% on ordinary 2-day windows for the same stocks). Both were real before 2020 and are indistinguishable from zero since. What hasn't faded is risk: the typical earnings move is ${E.risk_ratio_median}× a normal 2-day move.`;
+const nd=ev.ndx;
+line($("#f-ndx"),{labels:nd.path.dates,series:[{name:"SPCX abnormal",v:nd.path.car,c:"var(--s1)",w:2.5,end:false}],bands:[{i0:3,i1:8,fill:"var(--band-tr)",label:"announced → effective"}],y0:0,yfmt:v=>(v*100).toFixed(0)+"%",tfmt:v=>pct(v),rEnd:12,xw:70});
+$("#cap-ndx").textContent=`Cumulative abnormal return. Nasdaq announced the fast entry after the close on Jun 26. SPCX gained ${pct(ev.rows[0].ret)} the next session and peaked on Jun 30 as traders bought ahead of the index funds. On the effective day it fell ${pct(ev.rows[1].ret)}, and the next 5 sessions added another ${pct(nd.after5)} abnormal. That is the classic pattern: buy on the announcement, sell into the index funds' buying. Research finds the S&P 500 version of this effect has largely disappeared as it became known (Greenwood & Sammon, 2022), so treat one SPCX episode as a story, not a strategy. SPCX can't join the S&P 500 before June 2027, and only after four profitable quarters.`;
+
+/* ---------- calendar ---------- */
+const cal=[["Dec 8, 2026","Main 180-day lock-up expiry","Price: no reliable effect since 2020 (n = 37). Volume: about 1.6× normal on days 0–2.","Expect heavy volume and wide swings; don't bet on direction. Pre-registered test H3 scores this event."],
+["Feb 9, 2027","Q4 2026 earnings; staggered release for some holders begins","Earnings moves are about "+E.risk_ratio_median+"× a normal 2-day move; SPCX's first two were −13.6% and +7.8%. No post-earnings drift since 2020.","Shrink the position into the report if you hold it (volatility targeting does this automatically). Don't chase the reaction."],
+["Any day","QQQ crosses back above its 200-day average","QQQ filter: re-enter signal. Historically cuts drawdowns, adds little Sharpe since 2007.","Currently OUT (QQQ "+fpct(Math.abs(now.dist))+" below its average). The re-entry close is the trigger; check it with forward_test."],
+["~Late Mar 2027","SPCX has 200 days of its own history","Own-stock 200-day filter did better than the QQQ filter on the growth portfolio (Sharpe "+f2(po.own.sharpe)+" vs "+f2(po.bh.sharpe)+").","Add SPCX's own 200-day filter then, and test it as a new pre-registered rule."],
+["Jun 12, 2027","Elon Musk's 366-day lock-up ends; earliest S&P 500 eligibility","Insider unlocks: volume, not direction. S&P 500 needs 12 months of trading plus 4 quarters of GAAP profit (Q2 2026 was a loss).","Watch S&P's announcements; a real S&P 500 inclusion would be SPCX's biggest flow event."],
+["Starship flights","Flights 16+","Three flights and one scrub since listing; none moved SPCX more than a normal day.","Ignore as trading signals; they are news, not flow."]];
+$("#t-cal").className="stack";$("#t-cal").innerHTML=`<thead><tr><th>When</th><th style="text-align:left">Event</th><th style="text-align:left">What history says</th><th style="text-align:left">Sensible handling</th></tr></thead><tbody>${cal.map(r=>`<tr><td style="vertical-align:top"><b>${esc(r[0])}</b></td>${r.slice(1).map((c,j)=>`<td data-l="${["Event","What history says","Sensible handling"][j]}" style="text-align:left;white-space:normal;vertical-align:top" class="small">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+const src=[["CNBC: Starship scrub, Jul 16","https://www.cnbc.com/2026/07/16/spacex-spcx-stock-starship-test-flight.html"],["CNBC: Flight 13, Jul 24","https://www.cnbc.com/2026/07/24/spacex-launches-massive-starship-rocket-in-first-test-flight-since-ipo.html"],["Space.com: Flight 14 live updates, Sep 28","https://www.space.com/news/live/spacex-starship-flight-14-live-updates-sept-28-2026-starship-first-orbital-launch-attempt"],["CNBC: Analysts on the Starship catch, Nov 16","https://www.cnbc.com/2026/11/16/analysts-are-awed-by-spacexs-starship-catch-heres-why-.html"],["Yahoo Finance: SpaceX set for Nasdaq-100 debut","https://finance.yahoo.com/markets/stocks/articles/spacex-set-nasdaq-100-debut-195400738.html"],["investingLive: S&P 500 rejects fast-track entry","https://investinglive.com/stock-market-update/spacex-faces-full-sp-500-wait-as-index-giant-rejects-fast-track-entry-rules-20260604/"],["Motley Fool: lock-up expires Aug 6","https://www.fool.com/investing/2026/08/05/spacexs-lockup-expires-on-aug-6-heres-why-9115-mil/"],["StockAlarm: Dec 8 unlock and schedule","https://pro.stockalarm.io/blog/spacex-ipo-lockup-financials"],["SEC: SpaceX free-writing prospectus","https://www.sec.gov/Archives/edgar/data/1181412/000162828026040610/spacexfwp.htm"]];
+$("#sources").innerHTML=src.map(([t,u])=>`<li><a href="${esc(u)}">${esc(t)}</a></li>`).join("");
+$("#foot").innerHTML=`Price data: Yahoo Finance daily bars (indices from 1927, stocks since listing), earnings dates and EPS from Yahoo. Generated ${esc(D.generated)} by <code>python -m spcxq.deep</code>. Survivorship caveat: the growth universe contains only stocks still listed today (including several that collapsed), so results are tilted toward long-run winners. The placebo and market-adjusted measures are designed to cancel that tilt. Educational research, not investment advice.`;
+}
+</script>

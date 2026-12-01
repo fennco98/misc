@@ -77,3 +77,62 @@ def refresh_all() -> None:
         load(t, "1h", refresh=True)
     for t in [TARGET, MARKET] + IPO_PEERS + LOCKUP_EXTRA:
         load(t, "1d", refresh=True)
+
+
+# ============================================================================ deep-dive universes
+# Long-history indices (price only; see report caveats on dividends / T-bills).
+INDICES = ["^GSPC", "^IXIC", "^NDX", "QQQ", "SPY"]
+
+# Growth / high-beta stocks with daily history.  Deliberately includes names that
+# collapsed (SPCE, PTON, BYND, LCID, UPST ...) to soften survivorship bias - but
+# stocks that were delisted entirely are still missing (see report caveats).
+GROWTH = ["AAPL", "AMZN", "NVDA", "TSLA", "NFLX", "META", "GOOGL", "MSFT", "AMD", "CRM", "ADBE",
+          "SHOP", "XYZ", "ROKU", "TWLO", "MU", "AVGO", "INTU", "NOW", "PANW", "ISRG", "MELI", "BIDU",
+          "BABA", "ZM", "SNOW", "PLTR", "COIN", "UBER", "ABNB", "DDOG", "CRWD", "NET", "MDB", "OKTA",
+          "ETSY", "SNAP", "PINS", "LYFT", "SPOT", "TTD", "ENPH", "RKLB", "SPCE", "PTON", "BYND", "LCID",
+          "RIVN", "UPST", "AFRM", "CVNA", "DOCU", "HOOD", "U", "FSLR", "SEDG", "W", "ZS", "TEAM", "WDAY"]
+
+# IPOs (traditional, with lock-ups) and direct listings (no lock-up = placebo group).
+IPO_HISTORY = ["SHOP", "ETSY", "XYZ", "TWLO", "SNAP", "ROKU", "MDB", "OKTA", "DOCU", "DBX", "ZS", "PINS",
+               "ZM", "LYFT", "UBER", "CRWD", "DDOG", "BYND", "PTON", "CHWY", "NET", "SNOW", "ABNB", "DASH",
+               "U", "AI", "LMND", "AFRM", "HOOD", "RIVN", "DUOL", "BMBL", "CPNG", "TOST", "GTLB", "RBRK",
+               "RDDT", "ALAB", "ARM", "CART", "BIRK", "KVUE", "CAVA", "VIK", "LINE", "TEM",
+               "CRWV", "CRCL", "CHYM", "FIG", "BLSH", "KLAR", "SAIL", "VG", "ETOR", "GEMI", "FIGR", "MNTN",
+               "AIRO", "CBRS"]
+DIRECT_LISTINGS = ["SPOT", "ASAN", "RBLX", "COIN"]
+
+EARN_DIR = DATA_DIR / "earnings"
+
+
+def load_earnings(ticker: str, refresh: bool = False) -> pd.DataFrame:
+    """Earnings announcement timestamps (America/New_York) + EPS estimate/actual/surprise."""
+    p = EARN_DIR / f"{ticker}.csv"
+    if refresh or not p.exists():
+        import yfinance as yf
+        EARN_DIR.mkdir(parents=True, exist_ok=True)
+        e = yf.Ticker(ticker).get_earnings_dates(limit=60)
+        if e is None or e.empty:
+            raise ValueError(f"no earnings dates for {ticker}")
+        e = e.reset_index()
+        e.columns = ["ts", "eps_est", "eps_act", "surprise_pct"][: len(e.columns)]
+        e.to_csv(p, index=False)
+    e = pd.read_csv(p)
+    e["ts"] = pd.to_datetime(e["ts"], utc=True).dt.tz_convert(TZ)
+    return e
+
+
+def refresh_deep() -> None:
+    import time
+    bad = []
+    for t in sorted(set(INDICES + GROWTH + IPO_HISTORY + DIRECT_LISTINGS)):
+        try:
+            load(t, "1d", refresh=True)
+        except Exception as ex:          # noqa: BLE001 - report and continue
+            bad.append((t, str(ex)[:60]))
+    for t in GROWTH + [TARGET]:
+        try:
+            load_earnings(t, refresh=True)
+            time.sleep(0.3)
+        except Exception as ex:          # noqa: BLE001
+            bad.append((t, "earnings: " + str(ex)[:60]))
+    print("failed:", bad)
