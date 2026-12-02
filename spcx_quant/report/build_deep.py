@@ -13,6 +13,12 @@ fwd = ROOT / "results" / "forward_test.json"
 R["forward"] = json.loads(fwd.read_text()) if fwd.exists() else {}
 reg = ROOT / "preregistration" / "spcx_forward_tests_v1.json"
 R["prereg_hash"] = hashlib.sha256(reg.read_bytes()).hexdigest()
+mg = ROOT / "results" / "merger.json"
+R["merger"] = json.loads(mg.read_text()) if mg.exists() else None
+add = ROOT / "preregistration" / "addendum_2026-12-02_tesla_merger.json"
+if add.exists():
+    R["addendum"] = json.loads(add.read_text())
+    R["addendum_hash"] = hashlib.sha256(add.read_bytes()).hexdigest()
 
 main = (ROOT / "report" / "template.html").read_text()
 style = main[main.index("<style>") + 7: main.index("</style>")]

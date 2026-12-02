@@ -19,7 +19,7 @@
 .lesson{background:var(--panel);border:1px solid var(--rule);border-left:4px solid var(--car);border-radius:8px;padding:16px 18px;margin-top:22px}
 .lesson h3{margin-bottom:6px}
 @media(max-width:900px){.verdicts{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;padding:3px 0;text-align:left!important;min-width:0!important}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted)}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;padding:3px 0;text-align:left!important;min-width:0!important}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted)}.stack td.num{display:flex;justify-content:space-between;gap:12px}.stack td.num::before{display:inline;font-size:13px}}
 </style>
 
 <div id="tip" hidden></div>
@@ -150,11 +150,43 @@
   </div>
 </div></section>
 
+<!-- ================= D: merger ================= -->
+<section class="band"><div class="wrap">
+  <h2 id="h-m"></h2>
+  <p id="p-m"></p>
+  <div class="grid2" style="margin-top:14px">
+    <div>
+      <div class="chead">SPCX vs TSLA: 20-day correlation of stock-specific moves (Nasdaq stripped out)</div>
+      <div class="key"><span><i style="background:var(--s1)"></i>Rolling correlation</span><span><b style="background:var(--band-te)"></b>Merger news sessions</span><span><i style="background:var(--bh)"></i>Noise band (<span id="m-band"></span>)</span></div>
+      <div class="fig s" id="f-mroll"></div>
+      <p class="cap" id="cap-mroll"></p>
+    </div>
+    <div>
+      <div class="chead">The same correlation by period, with 95% intervals</div>
+      <div class="fig s" id="f-mper"></div>
+      <p class="cap" id="cap-mper"></p>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:24px">
+    <div>
+      <div class="chead">Market-implied exchange ratio: TSLA price ÷ SPCX price</div>
+      <div class="fig s" id="f-mratio"></div>
+      <p class="cap" id="cap-mratio"></p>
+    </div>
+    <div class="panel" id="m-addendum"></div>
+  </div>
+  <div class="chead" style="margin-top:24px">Merger-news sessions</div>
+  <div class="scroll"><table id="t-mnews"></table></div>
+  <p class="cap" id="cap-mnews"></p>
+  <h3 style="margin-top:24px">What a signed deal would change in this study</h3>
+  <ul class="tight small" id="m-changes" style="columns:2 22em;column-gap:32px"></ul>
+</div></section>
+
 <section class="band"><div class="wrap">
   <h2>SPCX calendar: what history says about each coming event</h2>
   <div class="scroll"><table id="t-cal"></table></div>
   <p class="cap">"History" is the evidence on this page, not a forecast. Dates come from news coverage and the Yahoo earnings calendar. Check them against SpaceX's 424B4 prospectus and investor-relations site before acting.</p>
-  <h3 style="margin-top:24px">Sources for event dates and index rules</h3>
+  <h3 style="margin-top:24px">Sources for event dates, index rules and merger news</h3>
   <ul class="tight small" id="sources"></ul>
   <p class="cap" id="foot"></p>
 </div></section>
@@ -264,15 +296,55 @@ const nd=ev.ndx;
 line($("#f-ndx"),{labels:nd.path.dates,series:[{name:"SPCX abnormal",v:nd.path.car,c:"var(--s1)",w:2.5,end:false}],bands:[{i0:3,i1:8,fill:"var(--band-tr)",label:"announced → effective"}],y0:0,yfmt:v=>(v*100).toFixed(0)+"%",tfmt:v=>pct(v),rEnd:12,xw:70});
 $("#cap-ndx").textContent=`Cumulative abnormal return. Nasdaq announced the fast entry after the close on Jun 26. SPCX gained ${pct(ev.rows[0].ret)} the next session and peaked on Jun 30 as traders bought ahead of the index funds. On the effective day it fell ${pct(ev.rows[1].ret)}, and the next 5 sessions added another ${pct(nd.after5)} abnormal. That is the classic pattern: buy on the announcement, sell into the index funds' buying. Research finds the S&P 500 version of this effect has largely disappeared as it became known (Greenwood & Sammon, 2022), so treat one SPCX episode as a story, not a strategy. SPCX can't join the S&P 500 before June 2027, and only after four profitable quarters.`;
 
+/* ---------- D: merger ---------- */
+const M=D.merger;
+if(M){
+ const per=M.by_period,last=per[per.length-1],first=per[0],sl=M.slope["Oct–now"];
+ $("#h-m").textContent=`Tesla merger: the market has started pricing SPCX and TSLA as one story`;
+ $("#p-m").textContent=`No deal is signed. Press reports describe advanced talks on an all-stock merger, most likely with SpaceX buying Tesla, with the exchange ratio still open. Both stocks move about ${f2(M.betas.SPCX)}× and ${f2(M.betas.TSLA)}× the Nasdaq-100, so their raw prices move together anyway. The test that matters strips that shared market exposure out first. Over SPCX's first four months the remaining stock-specific moves were unrelated (correlation ${sg(first.corr)}). Since October about ${Math.round(sl.slope*100)}% of a Tesla-specific move has shown up in SPCX (p = ${pf(sl.p)}). Data through ${esc(M.last_session)}.`;
+ $("#m-band").textContent="±"+f2(M.rolling.band);
+ const R_=M.rolling,ni=M.news.map(e=>R_.iso.indexOf(e.session)).filter(i=>i>=0);
+ line($("#f-mroll"),{labels:R_.dates,series:[{name:"Correlation",v:R_.corr,c:"var(--s1)",w:2,end:false}],bands:ni.map(i=>({i0:Math.max(0,i-.5),i1:i+.5,fill:"var(--band-te)"})),hlines:[{v:R_.band,c:"var(--bh)",label:""},{v:-R_.band,c:"var(--bh)",label:""}],y0:0,yfmt:v=>sg(v),tfmt:v=>f2(v),rEnd:12,xw:90});
+ $("#cap-mroll").textContent=`Each point uses the previous 20 sessions. Inside the grey lines is what pure chance produces with 20 days of data. Over the summer it averaged −0.03 but swung from −0.53 to +0.48, which shows how noisy 20-day windows are. Since October it has been above +0.3 on 78% of sessions and never below +0.10. The by-period view beside it is the steadier read.`;
+ fig($("#f-mper"),(s,W,H)=>{const m={l:W<480?84:110,r:16,t:6,b:26},rh=(H-m.t-m.b)/per.length,lo=-1,hi=1,X=v=>m.l+(W-m.l-m.r)*(v-lo)/(hi-lo);let g="";
+  [-1,-.5,0,.5,1].forEach(t=>g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${H-m.b}" stroke="${t===0?"var(--muted)":"var(--rule)"}"/><text x="${X(t)}" y="${H-6}" text-anchor="middle">${t>0?"+"+t:t}</text>`);
+  per.forEach((p,i)=>{const y=m.t+rh*(i+.5);g+=`<text class="ink" x="${m.l-10}" y="${y+4}" text-anchor="end">${esc(p.label)}</text><line x1="${X(p.ci[0])}" x2="${X(p.ci[1])}" y1="${y}" y2="${y}" stroke="var(--s1)" stroke-width="2.5"/><circle cx="${X(p.corr)}" cy="${y}" r="6" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"><title>${esc(p.label)}: ${f2(p.corr)} (${f2(p.ci[0])} to ${f2(p.ci[1])}), n = ${p.n}; raw correlation ${f2(p.raw)}</title></circle>`});s.innerHTML=g});
+ $("#cap-mper").textContent=`${per.map(p=>`${p.label}: ${sg(p.corr)} (n = ${p.n})`).join("; ")}. Each month alone has a wide interval that still includes zero, so a few more weeks are needed. Pre-registered test H5 asks whether it stays above +0.3 from December on.`;
+ const RT=M.ratio,nr=M.news.map(e=>RT.iso.indexOf(e.session)).filter(i=>i>=0);
+ line($("#f-mratio"),{labels:RT.dates,series:[{name:"TSLA ÷ SPCX",v:RT.v,c:"var(--s2)",w:2,end:false}],bands:nr.map(i=>({i0:Math.max(0,i-.5),i1:i+.5,fill:"var(--band-te)"})),yfmt:v=>v.toFixed(1)+"×",tfmt:v=>f2(v)+"×",rEnd:12,xw:90});
+ $("#cap-mratio").textContent=`Today one TSLA share costs ${f2(RT.last)} SPCX shares ($${f2(M.prices.tsla)} vs $${f2(M.prices.spcx)}). If SpaceX buys Tesla, the deal will fix a ratio, and the gap between that ratio and this line becomes the deal spread: the market's price for the risk of the deal failing. Until then, the line swings about ${fpct(RT.vol_ann,0)} a year, so there is no fixed value to trade against.`;
+ $("#t-mnews").className="stack";
+ $("#t-mnews").innerHTML=`<thead><tr><th style="text-align:left">Session</th><th>SPCX</th><th>TSLA</th><th>QQQ</th><th>SPCX abnormal</th><th>TSLA abnormal</th></tr></thead><tbody>${M.news.map(e=>`<tr><td style="text-align:left;white-space:normal"><b>${esc(e.session)}</b> <span class="small muted">${esc(e.label)}</span></td><td data-l="SPCX" class="num">${pct(e.spcx)}</td><td data-l="TSLA" class="num">${pct(e.tsla)}</td><td data-l="QQQ" class="num">${pct(e.qqq)}</td><td data-l="SPCX abnormal" class="num">${pct(e.ar_spcx)}</td><td data-l="TSLA abnormal" class="num">${pct(e.ar_tsla)}</td></tr>`).join("")}</tbody>`;
+ const mx=Math.max(...M.news.flatMap(e=>[Math.abs(e.z_spcx),Math.abs(e.z_tsla)]));
+ $("#cap-mnews").textContent=`Abnormal = return minus beta × QQQ. All three news sessions moved both stocks up, by less than ${f1(mx+.05)} standard deviations of a normal day. The market drove most of the move (QQQ rallied with them). An early report said SPCX fell when the WSJ story broke; that was pre-market, and both stocks closed up.`;
+ const ch=[
+  `<b>SPCX would stop being a standalone stock.</b> Once a ratio is fixed, SPCX and TSLA move in lockstep apart from the deal spread. SPCX's 80% volatility, its overnight gaps and its event reactions would describe a company that largely ceases to exist.`,
+  `<b>The short-history problem eases.</b> The combined company would inherit Tesla's 15+ years of prices, a far better base for any rule than SPCX's 118 days.`,
+  `<b>Announcement day has a weak base rate.</b> In all-stock deals the buyer typically dips slightly (about −1% to −3% on average in academic studies) and the target rises. With Musk on both sides and a deal this large, treat that as a hint. It is pre-registered as H4.`,
+  `<b>Volatility targeting matters more.</b> Merger headlines bring sudden all-or-nothing jumps, and the rule cuts size automatically when volatility rises.`,
+  `<b>The market filter still applies</b> (both betas about ${f1(M.betas.SPCX)}). It currently says out.`,
+  `<b>Index flows are the big unknown.</b> Tesla is in the S&P 500. SpaceX isn't eligible until mid-2027 at the earliest. How S&P treats a non-member buying a member is not settled in anything we found, and it could be the largest forced flow either stock has seen.`,
+  `<b>Merger arbitrage (buy the target, short the buyer at the ratio) is the textbook trade.</b> It needs shorting and a signed ratio, so it is outside this study for now.`];
+ $("#m-changes").innerHTML=ch.map(x=>`<li>${x}</li>`).join("");
+ const ad=D.addendum||{};
+ $("#m-addendum").innerHTML=`<h3>Pre-registration addendum, ${esc(ad.registered||"")}</h3>
+ <p class="small">Registered before any deal, without changing v1. It flags the <b>Dec 8 lock-up test (H3) as confounded</b>: H3 is reported as written, plus a version that also strips out Tesla-specific moves, and it is void if a deal lands Dec 1–15. Two new predictions:</p>
+ <dl class="dl">${(ad.hypotheses||[]).map(h=>`<dt><b>${esc(h.id.split("-")[0])}</b></dt><dd class="small">${esc(h.claim)} <span class="muted">(${esc((D.forward&&D.forward[h.id.split("-")[0]]?.status)||"waiting")})</span></dd>`).join("")}</dl>
+ <p class="hash">SHA-256 ${esc(D.addendum_hash||"")}</p>`;
+} 
+
 /* ---------- calendar ---------- */
-const cal=[["Dec 8, 2026","Main 180-day lock-up expiry","Price: no reliable effect since 2020 (n = 37). Volume: about 1.6× normal on days 0–2.","Expect heavy volume and wide swings; don't bet on direction. Pre-registered test H3 scores this event."],
+const cal=[["Dec 3, 2026","Tesla annual meeting","No merger item on the ballot. Any comment on the talks is headline risk for both stocks.","Expect merger-driven moves in both; nothing here to trade on."],
+["Dec 8, 2026","Main 180-day lock-up expiry","Price: no reliable effect since 2020 (n = 37). Volume: about 1.6× normal on days 0–2.","Expect heavy volume and wide swings; don't bet on direction. Pre-registered test H3 scores it, now flagged as confounded by merger news."],
 ["Feb 9, 2027","Q4 2026 earnings; staggered release for some holders begins","Earnings moves are about "+E.risk_ratio_median+"× a normal 2-day move; SPCX's first two were −13.6% and +7.8%. No post-earnings drift since 2020.","Shrink the position into the report if you hold it (volatility targeting does this automatically). Don't chase the reaction."],
 ["Any day","QQQ crosses back above its 200-day average","QQQ filter: re-enter signal. Historically cuts drawdowns, adds little Sharpe since 2007.","Currently OUT (QQQ "+fpct(Math.abs(now.dist))+" below its average). The re-entry close is the trigger; check it with forward_test."],
 ["~Late Mar 2027","SPCX has 200 days of its own history","Own-stock 200-day filter did better than the QQQ filter on the growth portfolio (Sharpe "+f2(po.own.sharpe)+" vs "+f2(po.bh.sharpe)+").","Add SPCX's own 200-day filter then, and test it as a new pre-registered rule."],
 ["Jun 12, 2027","Elon Musk's 366-day lock-up ends; earliest S&P 500 eligibility","Insider unlocks: volume, not direction. S&P 500 needs 12 months of trading plus 4 quarters of GAAP profit (Q2 2026 was a loss).","Watch S&P's announcements; a real S&P 500 inclusion would be SPCX's biggest flow event."],
+["Date unknown","Tesla merger: definitive agreement, or talks end","All-stock buyers dip slightly on average and targets rise (weak base rate here). After signing, SPCX tracks TSLA × the ratio.","Size down; don't bet on the announcement's direction. Pre-registered tests H4 (announcement signs) and H5 (co-movement) score it."],
 ["Starship flights","Flights 16+","Three flights and one scrub since listing; none moved SPCX more than a normal day.","Ignore as trading signals; they are news, not flow."]];
 $("#t-cal").className="stack";$("#t-cal").innerHTML=`<thead><tr><th>When</th><th style="text-align:left">Event</th><th style="text-align:left">What history says</th><th style="text-align:left">Sensible handling</th></tr></thead><tbody>${cal.map(r=>`<tr><td style="vertical-align:top"><b>${esc(r[0])}</b></td>${r.slice(1).map((c,j)=>`<td data-l="${["Event","What history says","Sensible handling"][j]}" style="text-align:left;white-space:normal;vertical-align:top" class="small">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>`;
-const src=[["CNBC: Starship scrub, Jul 16","https://www.cnbc.com/2026/07/16/spacex-spcx-stock-starship-test-flight.html"],["CNBC: Flight 13, Jul 24","https://www.cnbc.com/2026/07/24/spacex-launches-massive-starship-rocket-in-first-test-flight-since-ipo.html"],["Space.com: Flight 14 live updates, Sep 28","https://www.space.com/news/live/spacex-starship-flight-14-live-updates-sept-28-2026-starship-first-orbital-launch-attempt"],["CNBC: Analysts on the Starship catch, Nov 16","https://www.cnbc.com/2026/11/16/analysts-are-awed-by-spacexs-starship-catch-heres-why-.html"],["Yahoo Finance: SpaceX set for Nasdaq-100 debut","https://finance.yahoo.com/markets/stocks/articles/spacex-set-nasdaq-100-debut-195400738.html"],["investingLive: S&P 500 rejects fast-track entry","https://investinglive.com/stock-market-update/spacex-faces-full-sp-500-wait-as-index-giant-rejects-fast-track-entry-rules-20260604/"],["Motley Fool: lock-up expires Aug 6","https://www.fool.com/investing/2026/08/05/spacexs-lockup-expires-on-aug-6-heres-why-9115-mil/"],["StockAlarm: Dec 8 unlock and schedule","https://pro.stockalarm.io/blog/spacex-ipo-lockup-financials"],["SEC: SpaceX free-writing prospectus","https://www.sec.gov/Archives/edgar/data/1181412/000162828026040610/spacexfwp.htm"]];
+const src=[["CNBC: Starship scrub, Jul 16","https://www.cnbc.com/2026/07/16/spacex-spcx-stock-starship-test-flight.html"],["CNBC: Flight 13, Jul 24","https://www.cnbc.com/2026/07/24/spacex-launches-massive-starship-rocket-in-first-test-flight-since-ipo.html"],["Space.com: Flight 14 live updates, Sep 28","https://www.space.com/news/live/spacex-starship-flight-14-live-updates-sept-28-2026-starship-first-orbital-launch-attempt"],["CNBC: Analysts on the Starship catch, Nov 16","https://www.cnbc.com/2026/11/16/analysts-are-awed-by-spacexs-starship-catch-heres-why-.html"],["Yahoo Finance: SpaceX set for Nasdaq-100 debut","https://finance.yahoo.com/markets/stocks/articles/spacex-set-nasdaq-100-debut-195400738.html"],["investingLive: S&P 500 rejects fast-track entry","https://investinglive.com/stock-market-update/spacex-faces-full-sp-500-wait-as-index-giant-rejects-fast-track-entry-rules-20260604/"],["Motley Fool: lock-up expires Aug 6","https://www.fool.com/investing/2026/08/05/spacexs-lockup-expires-on-aug-6-heres-why-9115-mil/"],["StockAlarm: Dec 8 unlock and schedule","https://pro.stockalarm.io/blog/spacex-ipo-lockup-financials"],["SEC: SpaceX free-writing prospectus","https://www.sec.gov/Archives/edgar/data/1181412/000162828026040610/spacexfwp.htm"],
+["Yahoo Finance: SpaceX and Tesla near all-stock merger, WSJ reports","https://finance.yahoo.com/markets/stocks/articles/spacex-tesla-near-stock-merger-033230313.html"],["Quartz: SpaceX and Tesla closing in on all-stock deal","https://qz.com/spacex-tesla-all-stock-merger-deal-talks-113026"],["Yahoo Finance: Musk says SpaceX and Tesla 'probably' better together","https://finance.yahoo.com/markets/stocks/articles/musk-says-spacex-tesla-probably-172005066.html"],["Kalkine: merger report lit up Musk stocks on Black Friday","https://kalkine.com/news/general-news/why-a-tesla-spacex-merger-report-lit-up-musk-stocks-on-black-friday"],["Yahoo Finance: Tesla meets shareholders Dec 3 with a SpaceX deal pending","https://finance.yahoo.com/markets/stocks/articles/tesla-meets-shareholders-december-3-160539433.html"],["Morningstar: What happens if Tesla and SpaceX merge?","https://www.morningstar.com/stocks/what-happens-if-tesla-spacex-merge"]];
 $("#sources").innerHTML=src.map(([t,u])=>`<li><a href="${esc(u)}">${esc(t)}</a></li>`).join("");
 $("#foot").innerHTML=`Price data: Yahoo Finance daily bars (indices from 1927, stocks since listing), earnings dates and EPS from Yahoo. Generated ${esc(D.generated)} by <code>python -m spcxq.deep</code>. Survivorship caveat: the growth universe contains only stocks still listed today (including several that collapsed), so results are tilted toward long-run winners. The placebo and market-adjusted measures are designed to cancel that tilt. Educational research, not investment advice.`;
 }

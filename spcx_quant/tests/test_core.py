@@ -91,5 +91,8 @@ def test_preregistration_untouched():
     import hashlib
     from pathlib import Path
     root = Path(__file__).resolve().parent.parent / "preregistration"
-    digest = hashlib.sha256((root / "spcx_forward_tests_v1.json").read_bytes()).hexdigest()
-    assert digest == (root / "SHA256SUMS").read_text().split()[0]
+    lines = (root / "SHA256SUMS").read_text().splitlines()
+    assert len(lines) >= 2                       # v1 + merger addendum
+    for line in lines:
+        recorded, name = line.split()
+        assert hashlib.sha256((root / Path(name).name).read_bytes()).hexdigest() == recorded, name

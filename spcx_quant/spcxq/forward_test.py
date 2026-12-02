@@ -28,12 +28,18 @@ SUMS = ROOT / "preregistration" / "SHA256SUMS"
 COST = 5.0
 
 
+ADD = ROOT / "preregistration" / "addendum_2026-12-02_tesla_merger.json"
+
+
 def verify() -> dict:
-    digest = hashlib.sha256(REG.read_bytes()).hexdigest()
-    recorded = SUMS.read_text().split()[0]
-    if digest != recorded:
-        raise SystemExit(f"Pre-registration was modified after registration ({digest} != {recorded}). "
-                         "Create a v2 file with a new window instead.")
+    """Every file listed in SHA256SUMS must still hash to its recorded value."""
+    for line in SUMS.read_text().splitlines():
+        recorded, name = line.split()
+        f = ROOT / name if (ROOT / name).exists() else ROOT / "preregistration" / Path(name).name
+        digest = hashlib.sha256(f.read_bytes()).hexdigest()
+        if digest != recorded:
+            raise SystemExit(f"{f.name} was modified after registration ({digest} != {recorded}). "
+                             "Register a new file with a new window instead.")
     return json.loads(REG.read_text())
 
 
@@ -114,8 +120,61 @@ def h3() -> dict:
     car = float(ar.iloc[i - 5: i + 6].sum())
     vol = float(d["Volume"].iloc[i: i + 3].mean() / d["Volume"].iloc[i - 40: i - 10].median())
     ok = abs(car) < 2 * sd * np.sqrt(11) and vol > 1.5
-    return {"status": "PASS (prediction held)" if ok else "prediction failed", "car": round(car, 4),
-            "threshold": round(2 * sd * np.sqrt(11), 4), "volume_ratio": round(vol, 2)}
+    out = {"status": "PASS (prediction held)" if ok else "prediction failed", "car": round(car, 4),
+           "threshold": round(2 * sd * np.sqrt(11), 4), "volume_ratio": round(vol, 2)}
+    # Addendum 1: descriptive version that also strips TSLA-specific moves
+    from .merger import DEAL
+    t = close("TSLA").pct_change().reindex(d.index)
+    bt_ = float(np.cov(t.loc[est].dropna(), m.loc[est].reindex(t.loc[est].dropna().index))[0, 1] / m.loc[est].var())
+    rt = t - bt_ * m
+    w = slice("2026-10-01", "2026-11-30")
+    k = float(np.polyfit(rt.loc[w].dropna(), ar.loc[w].reindex(rt.loc[w].dropna().index), 1)[0])
+    out["car_ex_tsla"] = round(float((ar - k * rt).iloc[i - 5: i + 6].sum()), 4)
+    if DEAL and pd.Timestamp("2026-12-01") <= pd.Timestamp(DEAL["date"]) <= pd.Timestamp("2026-12-15"):
+        out["status"] = "uninterpretable (merger agreement announced Dec 1-15; see addendum 1)"
+    return out
+
+
+def _merger_resid():
+    from .merger import load as mload
+    px = pd.DataFrame({t: mload(t)["Close"] for t in ("SPCX", "TSLA", "QQQ")}).dropna()
+    r = px.pct_change().dropna()
+    est = r.loc["2026-06-12":"2026-11-30"]
+    res = {}
+    for t in ("SPCX", "TSLA"):
+        b = float(np.cov(est[t], est["QQQ"])[0, 1] / est["QQQ"].var())
+        res[t] = r[t] - b * r["QQQ"]
+    return pd.DataFrame(res)
+
+
+def h4() -> dict:
+    from .merger import DEAL
+    if not DEAL:
+        return {"status": "waiting (no definitive agreement)"}
+    res = _merger_resid()
+    d0 = res.index[res.index >= pd.Timestamp(DEAL["date"])]
+    if len(d0) < 2:
+        return {"status": "waiting for session +1"}
+    i = res.index.get_loc(d0[0])
+    a_s, a_t = float(res["SPCX"].iloc[i: i + 2].sum()), float(res["TSLA"].iloc[i: i + 2].sum())
+    want = (-1, 1) if DEAL.get("acquirer", "SPCX") == "SPCX" else (1, -1)
+    ok = np.sign(a_s) == want[0] and np.sign(a_t) == want[1]
+    return {"status": "PASS (signs as predicted)" if ok else "prediction failed",
+            "ar_spcx_2d": round(a_s, 4), "ar_tsla_2d": round(a_t, 4)}
+
+
+def h5() -> dict:
+    from .merger import DEAL
+    res = _merger_resid().loc["2026-12-01":"2027-05-31"]
+    if DEAL:
+        res = res.loc[: pd.Timestamp(DEAL["date"]) - pd.Timedelta(days=1)]
+    n = len(res)
+    if n < 20:
+        return {"status": "waiting", "sessions": n}
+    c = float(np.corrcoef(res["SPCX"], res["TSLA"])[0, 1])
+    z, se = np.arctanh(c), 1 / np.sqrt(n - 3)
+    return {"status": "PASS" if c > 0.3 else "not passed", "sessions": n, "corr": round(c, 3),
+            "ci": [round(float(np.tanh(z - 1.96 * se)), 3), round(float(np.tanh(z + 1.96 * se)), 3)]}
 
 
 def main(refresh=False):
@@ -125,9 +184,13 @@ def main(refresh=False):
             data.load(t, "1d", refresh=True)
         data.load("SPCX", "1h", refresh=True)
         data.load("QQQ", "1h", refresh=True)
+        from .merger import load as mload
+        for t in ("SPCX", "TSLA", "QQQ"):
+            mload(t, refresh=True)
     start, end = (pd.Timestamp(reg["window"][k]) for k in ("start", "end"))
     res = {"registration": reg["id"], "sha256_ok": True, "window": reg["window"],
-           "H1": h1(start, end), "H1b": h1b(start, end), "H2": h2(start, end), "H3": h3()}
+           "H1": h1(start, end), "H1b": h1b(start, end), "H2": h2(start, end), "H3": h3(),
+           "H4": h4(), "H5": h5()}
     print(json.dumps(res, indent=1, default=str))
     (ROOT / "results" / "forward_test.json").write_text(json.dumps(res, indent=1, default=str))
     return res

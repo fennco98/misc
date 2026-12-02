@@ -1,0 +1,27 @@
+{
+  "id": "spcx-forward-tests-v1-addendum-1",
+  "registered": "2026-12-02",
+  "relation_to_v1": "v1 (spcx_forward_tests_v1.json) stays frozen and is scored exactly as written. This addendum records context that arrived after v1 and registers two NEW predictions, scored separately. Nothing here changes a v1 rule or pass criterion.",
+  "context": "Press reports (Nov 18 - Nov 30, 2026) describe advanced talks on an all-stock merger of SpaceX and Tesla, most likely with SpaceX as the acquirer, exchange ratio not agreed, possible announcement around year-end or early 2027. No definitive agreement exists at registration. Data through 2026-11-30: SPCX-TSLA correlation after removing each stock's QQQ beta was -0.08 (Jun-Sep, n=75), +0.28 (Oct, n=22), +0.37 (Nov, n=20).",
+  "notes_on_v1": {
+    "H3": "CONFOUNDED. Merger headlines may land on or near the Dec 8 lock-up expiry. The v1 H3 result will be reported as pre-registered, alongside a descriptive version whose abnormal return also removes SPCX's exposure to TSLA-specific moves (slope estimated on 2026-10-01..2026-11-30). If a definitive merger agreement is announced between 2026-12-01 and 2026-12-15, H3 will be reported as uninterpretable whatever its outcome.",
+    "H1b": "If a deal is signed, SPCX starts trading as a function of TSLA and the hourly rule's behaviour changes; H1b stays descriptive only.",
+    "H1": "Unaffected (60-stock universe).",
+    "H2": "Unaffected."
+  },
+  "hypotheses": [
+    {
+      "id": "H4-merger-announcement",
+      "claim": "If a definitive all-stock agreement with SpaceX as acquirer is announced on or before 2027-05-31, SPCX's abnormal return over the first two sessions is negative and TSLA's is positive.",
+      "basis": "Academic base rate for all-stock acquisitions: acquirers fall slightly on announcement, targets rise. Weak prior for a related-party deal of this size.",
+      "measure": "Abnormal return = return - beta x QQQ return, betas estimated on 2026-06-12..2026-11-30 daily data; summed over sessions 0 and +1, where session 0 is the first session that could react to the announcement.",
+      "pass": "Both signs as predicted. One event: informative, not statistically conclusive. If Tesla is the acquirer the predicted signs swap. If no agreement is announced by 2027-05-31 the hypothesis is void."
+    },
+    {
+      "id": "H5-comovement",
+      "claim": "The market keeps pricing SPCX and TSLA together: their correlation after removing each stock's QQQ beta, over sessions from 2026-12-01 until a definitive agreement (or 2027-05-31 if none), is above +0.30.",
+      "measure": "Pearson correlation of daily residual returns (betas estimated on 2026-06-12..2026-11-30). Sessions after a definitive agreement are excluded, because a fixed exchange ratio forces the correlation towards 1 mechanically.",
+      "pass": "Point estimate > 0.30 with at least 20 sessions. Reported with a 95% Fisher-z interval. A value near 0 would mean the Oct-Nov co-movement was noise or faded with the merger talk."
+    }
+  ]
+}

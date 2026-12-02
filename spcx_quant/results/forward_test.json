@@ -19,5 +19,12 @@
  },
  "H3": {
   "status": "waiting for day +5 after 2026-12-08"
+ },
+ "H4": {
+  "status": "waiting (no definitive agreement)"
+ },
+ "H5": {
+  "status": "waiting",
+  "sessions": 0
  }
 }

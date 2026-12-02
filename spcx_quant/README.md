@@ -39,6 +39,16 @@ Two method lessons:
 - **Count signals, not stocks.** A market filter gives every stock the same in/out days. A t-test across 59 stocks says it significantly *hurts* (p = 0.02), but the correct one-portfolio test says no difference.
 - **Published edges decay.** Every event effect was clear in 2015–2019 data and close to zero from 2020 on (cf. McLean & Pontiff, 2016).
 
+## Tesla merger watch (`python -m spcxq.merger --refresh`)
+
+Press reports (Nov 18–30, 2026) describe advanced talks on an all-stock SpaceX–Tesla merger. No deal is signed.
+`spcxq/merger.py` keeps its own cache in `data/merger/`, so the research snapshot stays frozen, and tracks:
+- **Stock-specific co-movement.** SPCX–TSLA correlation after removing each stock's QQQ beta: −0.08 (Jun–Sep, n = 75), +0.28 (Oct), +0.37 (Nov). From October on, about 58% of a Tesla-specific move shows up in SPCX (p = 0.046).
+- **The market-implied exchange ratio** TSLA ÷ SPCX (3.00 on Nov 30). Once a deal fixes a ratio, set `DEAL` in `merger.py` and the module tracks the deal spread.
+- **Merger-news sessions.** All three moved both stocks up by less than one normal day's noise, mostly with the market.
+
+The Dec 2 addendum to the pre-registration flags the Dec 8 lock-up test (H3) as confounded and registers H4 (announcement-day signs) and H5 (co-movement stays above +0.3). v1 itself is unchanged; both files' hashes are in `SHA256SUMS`.
+
 ## Pre-registered forward test
 
 `preregistration/spcx_forward_tests_v1.json` freezes four hypotheses (rules, universe, pass criteria) for the window
@@ -66,6 +76,7 @@ spcx_quant/
     run.py          runs every experiment -> results/results.json
     deep.py         deep dives: market filter, dip-buying, events -> results/deep.json
     forward_test.py scores the frozen pre-registration on new data
+    merger.py       Tesla merger watch -> results/merger.json
   report/
     template.html   the visual walkthrough (charts drawn from the results)
     build_report.py injects results into the template -> report/index.html
@@ -84,7 +95,8 @@ python -m spcxq.run                 # ~2 min on cached data (300 noise replays d
 python report/build_report.py       # writes report/index.html
 python -m spcxq.deep                # ~25 s: deep dives -> results/deep.json
 python report/build_deep.py         # writes report/deep.html
-python -m spcxq.forward_test        # score the pre-registered hypotheses
+python -m spcxq.merger --refresh    # Tesla merger watch (own cache in data/merger/)
+python -m spcxq.forward_test        # score the pre-registered hypotheses (H1-H5)
 python -m spcxq.run --refresh       # pull fresh bars from Yahoo first
 ```
 
